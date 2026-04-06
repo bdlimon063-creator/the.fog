@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5SIM Top-Up</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:'Poppins',sans-serif;}
+body{background:#f1f5f9;padding-bottom:150px;}
+.header{background:linear-gradient(135deg,#00BFA6,#00A693);padding:15px;color:white;display:flex;justify-content:space-between;align-items:center;border-radius:0 0 25px 25px;}
+.logo{display:flex;align-items:center;gap:8px;font-size:20px;font-weight:700;}
+.logo img{width:30px;}
+.auth button{background:white;border:none;padding:6px 12px;border-radius:8px;margin-left:5px;color:#00BFA6;font-weight:600;cursor:pointer;}
+.banner{padding:15px;}
+.banner-box{background:#0F172A;color:white;padding:20px;border-radius:15px;text-align:center;}
+.section-title{padding:15px;font-weight:600;}
+.services, .country-section{padding:0 15px;display:flex;flex-direction:column;gap:10px;margin-bottom:15px;}
+.service{background:white;padding:10px 15px;border-radius:12px;text-align:left;cursor:pointer;display:flex;align-items:center;gap:10px;transition:0.3s;}
+.service.selected{background:#00BFA6;color:white;}
+.service img{width:30px;height:30px;}
+.country-section select{width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;}
+.packages{padding:0 15px;display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.card{background:white;padding:15px;border-radius:15px;display:flex;justify-content:space-between;align-items:center;}
+.card .left{display:flex;flex-direction:column;}
+.card .agent{display:flex;align-items:center;gap:8px;margin-top:5px;}
+.price{font-size:13px;color:#64748b;margin-top:5px;}
+.buy{background:#2563EB;color:white;border:none;padding:8px 16px;border-radius:8px;cursor:pointer;display:flex;align-items:center;gap:6px;}
+.buy img{width:16px;}
+.modal{display:none;position:fixed;top:0;left:0;width:100%;height:100%;background:rgba(0,0,0,0.7);justify-content:center;align-items:center;overflow-y:auto;z-index:9999;}
+.modal-content{background:#0B0B0B;padding:20px;border-radius:10px;width:95%;max-width:400px;max-height:90vh;overflow-y:auto;text-align:center;color:white;}
+.payment-card{flex:1;background:white;padding:10px;border-radius:12px;text-align:center;margin-bottom:10px;cursor:pointer;display:flex;align-items:center;gap:10px;}
+.payment-card img{width:40px;}
+.payment-card.selected{border:2px solid #00BFA6;}
+.payment-card span{font-weight:600;}
+.upload-section input{width:100%;padding:10px;border-radius:8px;border:1px solid #ddd;margin-bottom:10px;}
+.bottom{position:fixed;bottom:0;width:100%;background:white;padding:12px;display:flex;justify-content:space-around;}
+.icon{text-align:center;font-size:12px;cursor:pointer;}
+#orderList{padding:0 15px;display:flex;flex-direction:column;gap:10px;scroll-behavior:smooth;}
+#orderList div{background:#fff;padding:10px;border-radius:10px;}
+.order-thumbnail{width:50px;height:50px;border-radius:8px;object-fit:cover;margin-right:10px;}
+.order-item{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;}
+.order-info{display:flex;align-items:center;gap:10px;}
+.credentials{margin-top:5px;padding:8px;background:#f1f5f9;border-radius:8px;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;}
+.credentials input{border:none;background:none;font-size:13px;width:calc(100% - 60px);}
+.credentials button{padding:5px 8px;background:#2563EB;color:white;border:none;border-radius:5px;cursor:pointer;}
+
+.title{display:flex;align-items:center;justify-content:center;gap:10px;margin-bottom:20px;color:#00BFA6;font-size:22px;font-weight:bold;}
+.title img{width:32px;}
+.modal input{width:100%;padding:12px;margin:8px 0;border-radius:6px;border:1px solid #1f2937;background:#0B0B0B;color:white;}
+.modal input:focus{outline:none;border:1px solid #00BFA6;}
+.modal button{width:100%;padding:12px;background:#00BFA6;color:white;border:none;border-radius:6px;cursor:pointer;font-size:16px;margin-top:10px;}
+.modal button:hover{background:#00a896;}
+.modal .link{display:block;margin-top:10px;text-decoration:none;color:#00BFA6;font-size:14px;cursor:pointer;}
+@media(max-width:500px){.packages{grid-template-columns:1fr;}.service img{width:25px;height:25px;}}
+
+.bkash-content {
+    background: white !important;
+    padding: 0 !important;
+    border-radius: 20px !important;
+    overflow: hidden;
+    width: 90%;
+    max-width: 380px;
+    color: #333 !important;
+}
+.bkash-header-pink {
+    background: #e2136e;
+    color: white;
+    padding: 15px;
+    text-align: right;
+    font-weight: 600;
+    font-size: 18px;
+}
+.bkash-profile {
+    display: flex;
+    padding: 20px;
+    align-items: center;
+    gap: 15px;
+    margin-top: 10px;
+}
+.bkash-avatar {
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    border: 3px solid white;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    margin-top: -45px;
+    background: white;
+}
+.bkash-info h3 { font-size: 16px; margin: 0; color: #000; }
+.bkash-info p { font-size: 14px; color: #666; }
+.bkash-list {
+    text-align: left;
+    padding: 0 25px 20px;
+    list-style: none;
+}
+.bkash-list li {
+    font-size: 13px;
+    margin-bottom: 8px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 500;
+}
+.bkash-pay-btn {
+    background: #f1f1f1;
+    border: none;
+    width: 90%;
+    padding: 12px;
+    border-radius: 10px;
+    margin-bottom: 20px;
+    font-weight: 700;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    cursor: pointer;
+}
+.bkash-pay-btn img { width: 25px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <div class="logo">
+    <img src="https://i.ibb.co/4n2TFh4W/IMG-20260329-120358-820-removebg-preview.png">
+    5SIM
+  </div>
+  <div class="auth">
+    <button id="loginBtn">Login</button>
+    <button id="registerBtn">Register</button>
+  </div>
+</div>
+
+<div class="banner">
+  <div class="banner-box">
+    <h2>Instant 5SIM Top-Up</h2>
+    <p>Fast • Secure • Trusted</p>
+  </div>
+</div>
+
+<!-- Services -->
+<div class="section-title">Select Service</div>
+<div class="services">
+  <div class="service selected" data-service="Telegram"><img src="https://i.ibb.co/C3LLykRc/images-11.png" alt="Telegram Icon">Telegram</div>
+  <div class="service" data-service="WhatsApp"><img src="https://i.ibb.co/h1VgLsyk/whatsapp-logo-578229-240.jpg" alt="WhatsApp Icon">WhatsApp</div>
+  <div class="service" data-service="Imo"><img src="https://i.ibb.co/Xx4n1Gs2/20260330-042545.jpg" alt="Imo Icon">Imo</div>
+  <div class="service" data-service="Facebook"><img src="https://i.ibb.co/SDs5xLbj/40834b3051f3589f279198dff5d1a459.jpg" alt="Facebook Icon">Facebook</div>
+</div>
+
+<div class="section-title">Select Country</div>
+<div class="country-section">
+  <select name="country" id="country">
+    <option value="AF">🇦🇫 Afghanistan</option>
+    <option value="AL">🇦🇱 Albania</option>
+    <option value="DZ">🇩🇿 Algeria</option>
+    <option value="AO">🇦🇴 Angola</option>
+    <option value="AG">🇦🇬 Antigua and Barbuda</option>
+    <option value="AR">🇦🇷 Argentina</option>
+    <option value="AM">🇦🇲 Armenia</option>
+    <option value="AW">🇦🇼 Aruba</option>
+    <option value="AU">🇦🇺 Australia</option>
+    <option value="AT">🇦🇹 Austria</option>
+    <option value="AZ">🇦🇿 Azerbaijan</option>
+    <option value="BS">🇧🇸 Bahamas</option>
+    <option value="BH">🇧🇭 Bahrain</option>
+    <option value="BD">🇧🇩 Bangladesh</option>
+    <option value="BB">🇧🇧 Barbados</option>
+    <option value="BE">🇧🇪 Belgium</option>
+    <option value="BZ">🇧🇿 Belize</option>
+    <option value="BJ">🇧🇯 Benin</option>
+    <option value="BT">🇧🇹 Bhutan</option>
+    <option value="BO">🇧🇴 Bolivia</option>
+    <option value="BA">🇧🇦 Bosnia and Herzegovina</option>
+    <option value="BW">🇧🇼 Botswana</option>
+    <option value="BR">🇧🇷 Brazil</option>
+    <option value="BG">🇧🇬 Bulgaria</option>
+    <option value="BF">🇧🇫 Burkina Faso</option>
+    <option value="BI">🇧🇮 Burundi</option>
+    <option value="KH">🇰🇭 Cambodia</option>
+    <option value="CM">🇨🇲 Cameroon</option>
+    <option value="CA">🇨🇦 Canada</option>
+    <option value="CV">🇨🇻 Cape Verde</option>
+    <option value="TD">🇹🇩 Chad</option>
+    <option value="CL">🇨🇱 Chile</option>
+    <option value="CO">🇨🇴 Colombia</option>
+    <option value="KM">🇰🇲 Comoros</option>
+    <option value="CG">🇨🇬 Congo</option>
+    <option value="CR">🇨🇷 Costa Rica</option>
+    <option value="HR">🇭🇷 Croatia</option>
+    <option value="CY">🇨🇾 Cyprus</option>
+    <option value="CZ">🇨🇿 Czechia</option>
+    <option value="DK">🇩🇰 Denmark</option>
+    <option value="DJ">🇩🇯 Djibouti</option>
+    <option value="DO">🇩🇴 Dominican Republic</option>
+    <option value="TL">🇹🇱 East Timor</option>
+    <option value="EC">🇪🇨 Ecuador</option>
+    <option value="EG">🇪🇬 Egypt</option>
+    <option value="GQ">🇬🇶 Equatorial Guinea</option>
+    <option value="EE">🇪🇪 Estonia</option>
+    <option value="ET">🇪🇹 Ethiopia</option>
+    <option value="FI">🇫🇮 Finland</option>
+    <option value="FR">🇫🇷 France</option>
+    <option value="GA">🇬🇦 Gabon</option>
+    <option value="GM">🇬🇲 Gambia</option>
+    <option value="GE">🇬🇪 Georgia</option>
+    <option value="DE">🇩🇪 Germany</option>
+    <option value="GH">🇬🇭 Ghana</option>
+    <option value="GR">🇬🇷 Greece</option>
+    <option value="GT">🇬🇹 Guatemala</option>
+    <option value="GN">🇬🇳 Guinea</option>
+    <option value="GW">🇬🇼 Guinea-Bissau</option>
+    <option value="GY">🇬🇾 Guyana</option>
+    <option value="HT">🇭🇹 Haiti</option>
+    <option value="HN">🇭🇳 Honduras</option>
+    <option value="HK">🇭🇰 Hong Kong</option>
+    <option value="HU">🇭🇺 Hungary</option>
+    <option value="IN">🇮🇳 India</option>
+    <option value="ID">🇮🇩 Indonesia</option>
+    <option value="IE">🇮🇪 Ireland</option>
+    <option value="IL">🇮🇱 Israel</option>
+    <option value="IT">🇮🇹 Italy</option>
+    <option value="JM">🇯🇲 Jamaica</option>
+    <option value="JO">🇯🇴 Jordan</option>
+    <option value="KZ">🇰🇿 Kazakhstan</option>
+    <option value="KE">🇰🇪 Kenya</option>
+    <option value="KW">🇰🇼 Kuwait</option>
+    <option value="KG">🇰🇬 Kyrgyzstan</option>
+    <option value="LA">🇱🇦 Laos</option>
+    <option value="LV">🇱🇻 Latvia</option>
+    <option value="LS">🇱🇸 Lesotho</option>
+    <option value="LR">🇱🇷 Liberia</option>
+    <option value="LT">🇱🇹 Lithuania</option>
+    <option value="LU">🇱🇺 Luxembourg</option>
+    <option value="MO">🇲🇴 Macau</option>
+    <option value="MG">🇲🇬 Madagascar</option>
+    <option value="MW">🇲🇼 Malawi</option>
+    <option value="MY">🇲🇾 Malaysia</option>
+    <option value="MV">🇲🇻 Maldives</option>
+    <option value="MR">🇲🇷 Mauritania</option>
+    <option value="MU">🇲🇺 Mauritius</option>
+    <option value="MX">🇲🇽 Mexico</option>
+    <option value="MD">🇲🇩 Moldova</option>
+    <option value="MN">🇲🇳 Mongolia</option>
+    <option value="ME">🇲🇪 Montenegro</option>
+    <option value="MA">🇲🇦 Morocco</option>
+    <option value="MZ">🇲🇿 Mozambique</option>
+    <option value="NA">🇳🇦 Namibia</option>
+    <option value="NP">🇳🇵 Nepal</option>
+    <option value="NL">🇳🇱 Netherlands</option>
+    <option value="NI">🇳🇮 Nicaragua</option>
+    <option value="NG">🇳🇬 Nigeria</option>
+    <option value="MK">🇲🇰 North Macedonia</option>
+    <option value="NO">🇳🇴 Norway</option>
+    <option value="OM">🇴🇲 Oman</option>
+    <option value="PK">🇵🇰 Pakistan</option>
+    <option value="PA">🇵🇦 Panama</option>
+    <option value="PG">🇵🇬 Papua New Guinea</option>
+    <option value="PY">🇵🇾 Paraguay</option>
+    <option value="PE">🇵🇪 Peru</option>
+    <option value="PH">🇵🇭 Philippines</option>
+    <option value="PL">🇵🇱 Poland</option>
+    <option value="PT">🇵🇹 Portugal</option>
+    <option value="PR">🇵🇷 Puerto Rico</option>
+    <option value="RO">🇷🇴 Romania</option>
+    <option value="RW">🇷🇼 Rwanda</option>
+    <option value="SA">🇸🇦 Saudi Arabia</option>
+    <option value="SN">🇸🇳 Senegal</option>
+    <option value="RS">🇷🇸 Serbia</option>
+    <option value="SL">🇸🇱 Sierra Leone</option>
+    <option value="SK">🇸🇰 Slovakia</option>
+    <option value="SI">🇸🇮 Slovenia</option>
+    <option value="SB">🇸🇧 Solomon Islands</option>
+    <option value="ZA">🇿🇦 South Africa</option>
+    <option value="ES">🇪🇸 Spain</option>
+    <option value="LK">🇱🇰 Sri Lanka</option>
+    <option value="SR">🇸🇷 Suriname</option>
+    <option value="SE">🇸🇪 Sweden</option>
+    <option value="TW">🇹🇼 Taiwan</option>
+    <option value="TJ">🇹🇯 Tajikistan</option>
+    <option value="TZ">🇹🇿 Tanzania</option>
+    <option value="TH">🇹🇭 Thailand</option>
+    <option value="TG">🇹🇬 Togo</option>
+    <option value="TT">🇹🇹 Trinidad and Tobago</option>
+    <option value="TN">🇹🇳 Tunisia</option>
+    <option value="TM">🇹🇲 Turkmenistan</option>
+    <option value="US">🇺🇸 USA</option>
+    <option value="UG">🇺🇬 Uganda</option>
+    <option value="UY">🇺🇾 Uruguay</option>
+    <option value="UZ">🇺🇿 Uzbekistan</option>
+    <option value="VE">🇻🇪 Venezuela</option>
+    <option value="VN">🇻🇳 Vietnam</option>
+    <option value="ZM">🇿🇲 Zambia</option>
+  </select>
+</div>
+
+<div class="section-title">Packages</div>
+<div class="packages" id="packages">
+  <div class="card">
+    <div class="left">
+      <h4>100 Coins</h4>
+      <div class="agent"><p style="margin:0;font-size:12px;font-weight:600;">MD.Alamin Hossain</p><img src="https://i.ibb.co/PspHnqBH/20260330-044158.png" alt="Verified Icon" width="16"></div>
+      <div class="price">390৳</div>
+    </div>
+    <button class="buy">Buy <img src="https://i.ibb.co/S4mDB0cF/2550277.png"></button>
+  </div>
+  <div class="card">
+    <div class="left">
+      <h4>200 Coins</h4>
+      <div class="agent"><p style="margin:0;font-size:12px;font-weight:600;">MD.Alamin Hossain</p><img src="https://i.ibb.co/PspHnqBH/20260330-044158.png" alt="Verified Icon" width="16"></div>
+      <div class="price">800৳</div>
+    </div>
+    <button class="buy">Buy <img src="https://i.ibb.co/S4mDB0cF/2550277.png"></button>
+  </div>
+  <div class="card">
+    <div class="left">
+      <h4>300 Coins</h4>
+      <div class="agent"><p style="margin:0;font-size:12px;font-weight:600;">MD.Alamin Hossain</p><img src="https://i.ibb.co/PspHnqBH/20260330-044158.png" alt="Verified Icon" width="16"></div>
+      <div class="price">1100৳</div>
+    </div>
+    <button class="buy">Buy <img src="https://i.ibb.co/S4mDB0cF/2550277.png"></button>
+  </div>
+  <div class="card">
+    <div class="left">
+      <h4>500 Coins</h4>
+      <div class="agent"><p style="margin:0;font-size:12px;font-weight:600;">MD.Alamin Hossain</p><img src="https://i.ibb.co/PspHnqBH/20260330-044158.png" alt="Verified Icon" width="16"></div>
+      <div class="price">1700৳</div>
+    </div>
+    <button class="buy">Buy <img src="https://i.ibb.co/S4mDB0cF/2550277.png"></button>
+  </div>
+</div>
+
+<div class="section-title">Orders</div>
+<div id="orderList"></div>
+
+<div class="modal" id="orderModal">
+  <div class="modal-content">
+    <h3 style="color:white;margin-bottom:15px;">Select Payment Method</h3>
+
+<button class="payment-card" onclick="openBkashDialog()">
+  <img src="https://i.ibb.co/gZ4XYpGp/images-12.png" alt="Bkash Icon">
+  <span>Bkash</span>
+</button>
+
+    <button class="payment-card" onclick="selectPayment(this)">
+      <img src="https://i.ibb.co/rGJjNWvf/icon-256x256.png" alt="Nogad Icon">
+      <span>Nagad</span>
+    </button>
+
+    <div class="upload-section">
+      <input type="text" placeholder="Transaction ID">
+      <input type="file">
+    </div>
+
+    <button onclick="submitOrder()">Submit Order</button>
+    <button onclick="closeModal('orderModal')" style="margin-top:8px;background:#000;color:#00BFA6;">
+      Close
+    </button>
+  </div>
+</div>
+
+<div class="modal" id="loginModal">
+  <div class="modal-content">
+    <div class="title">
+      <img src="https://i.ibb.co/4n2TFh4W/IMG-20260329-120358-820-removebg-preview.png" alt="5SIM Logo">
+      <span>5SIM Login</span>
+    </div>
+    <input type="text" placeholder="Username or Email">
+    <input type="password" placeholder="Password">
+    <button id="loginSubmit">Login</button>
+    <a href="#" id="switchRegister" class="link">Create 5SIM Account</a>
+    <button onclick="closeModal('loginModal')" style="margin-top:10px;width:100%;background:#000;color:#00BFA6;border:none;padding:8px;border-radius:6px;">Close</button>
+  </div>
+</div>
+
+<div class="modal" id="registerModal">
+  <div class="modal-content">
+    <div class="title">
+      <img src="https://i.ibb.co/4n2TFh4W/IMG-20260329-120358-820-removebg-preview.png" alt="5SIM Logo">
+      <span>5SIM Create Account</span>
+    </div>
+    <input type="text" placeholder="Full Name">
+    <input type="email" placeholder="Email">
+    <input type="password" placeholder="Password">
+    <button id="registerSubmit">Create Account</button>
+    <a href="#" id="switchLogin" class="link">Already Have 5SIM Account</a>
+    <button onclick="closeModal('registerModal')" style="margin-top:10px;width:100%;background:#000;color:#00BFA6;border:none;padding:8px;border-radius:6px;">Close</button>
+  </div>
+</div>
+
+<div class="bottom">
+  <div class="icon">🏠<br>Home</div>
+  <div class="icon">📦<br>Orders</div>
+</div>
+
+<script>
+
+let currentPackage = "";
+let currentPayment = "";
+
+document.querySelectorAll('.service').forEach(s=>s.onclick=()=>{document.querySelectorAll('.service').forEach(s2=>s2.classList.remove('selected'));s.classList.add('selected');});
+
+document.querySelectorAll('.buy').forEach(btn=>{
+btn.onclick=()=>{
+currentPackage = btn.parentElement.querySelector('h4').innerText
+document.getElementById('orderModal').style.display="flex"
+}
+})
+
+function selectPayment(el){
+  document.querySelectorAll('.payment-card').forEach(x=>x.classList.remove('selected'));
+  el.classList.add('selected');
+  currentPayment = el.querySelector('span').innerText;
+}
+
+function closeModal(id){document.getElementById(id).style.display='none';}
+
+document.getElementById('loginBtn').onclick = ()=>{document.getElementById('loginModal').style.display='flex';}
+document.getElementById('registerBtn').onclick = ()=>{document.getElementById('registerModal').style.display='flex';}
+document.getElementById('switchRegister').onclick = ()=>{
+  closeModal('loginModal');
+  document.getElementById('registerModal').style.display='flex';
+}
+document.getElementById('switchLogin').onclick = ()=>{
+  closeModal('registerModal');
+  document.getElementById('loginModal').style.display='flex';
+}
+
+function submitOrder(){
+  let service = document.querySelector('.service.selected').innerText;
+ let country = document.getElementById('country').value;
+let orderList = document.getElementById('orderList');
+let div = document.createElement('div');
+div.innerHTML = `
+  <div class="order-item">
+    <div class="order-info">
+      <strong>${service}</strong> - ${country} - ${currentPackage} - ${currentPayment}
+      <div class="modal" id="orderModal">
+  <div class="modal-content bkash-content">
+    <div class="bkash-header-pink">Pay with bKash</div>
+    
+    <div class="bkash-profile">
+      <img src="https://i.ibb.co/PspHnqBH/20260330-044158.png" class="bkash-avatar">
+      <div class="bkash-info">
+        <h3>MD Alamin Hosain <span style="color:#2563EB">✔</span></h3>
+        <p>01795443194</p>
+      </div>
+    </div>
+
+    <ul class="bkash-list">
+      <li>✔ Payment only through this number</li>
+      <li>✔ Enter the amount and complete the payment</li>
+      <li>✔ Payment must be final and accurate</li>
+    </ul>
+
+    <center>
+        <input type="text" id="trxID" placeholder="Enter Transaction ID" style="width:90%; padding:10px; margin-bottom:15px; border:1px solid #ddd; border-radius:8px;">
+        
+        <button class="bkash-pay-btn" onclick="submitOrder()">
+          <img src="https://i.ibb.co/gZ4XYpGp/images-12.png"> Pay with bKash
+        </button>
+    </center>
+
+    <button onclick="closeModal('orderModal')" style="background:none; border:none; color:#e2136e; padding-bottom:15px; cursor:pointer;">Close</button>
+  </div>
+</div>
+
+    </div>
+  </div>`;
+orderList.prepend(div);
+  let message =
+  "🔥 New Order\n\n"+
+  "Service: "+service+"\n"+
+  "Country: "+country+"\n"+
+  "Package: "+currentPackage+"\n"+
+  "Payment Method: "+currentPayment;
+
+  let whatsappNumber = "8801XXXXXXXXX";
+  let whatsappLink = "https://wa.me/" + whatsappNumber + "?text=" + encodeURIComponent(message);
+
+  alert("Order submitted successfully");
+  window.open(whatsappLink, "_blank");
+  closeModal('orderModal');
+}
+</script>
+</body>
+</html>
